@@ -1,0 +1,30 @@
+{
+  "name": "@necro-kernel/tool-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure, browser-compatible Tool_Core for necro-kernel: Zod mirror of the Event_Envelope, trace reader, replay engine, and the five diagnostic and remediation tool handlers.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^3.0.0",
+    "fast-check": "^4.0.0"
+  }
+}

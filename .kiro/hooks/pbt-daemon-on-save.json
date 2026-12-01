@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run daemon pytest on Python save",
+      "trigger": "PostFileSave",
+      "description": "When a .py file under daemon/ is saved, run the daemon test suite once (single run, no watch mode).",
+      "matcher": "(^|/)daemon/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd daemon && if command -v uv >/dev/null 2>&1; then uv run pytest -q; else .venv/bin/pytest -q; fi",
+        "timeout": 600
+      }
+    }
+  ]
+}

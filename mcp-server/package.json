@@ -1,0 +1,24 @@
+{
+  "name": "@necro-kernel/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "necro-kernel MCP server: stdio and loopback Streamable HTTP transports over the shared Tool_Core handlers.",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@necro-kernel/tool-core": "0.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "fast-check": "^4.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^3.0.0"
+  }
+}

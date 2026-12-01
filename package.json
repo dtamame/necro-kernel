@@ -1,0 +1,16 @@
+{
+  "name": "necro-kernel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Observability chimera: Linux and NVIDIA telemetry daemon, MCP control server, and Stitch Lab dashboard.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "mcp-server",
+    "stitch-lab"
+  ],
+  "scripts": {
+    "test:ts": "npm test --workspaces --if-present",
+    "build:ts": "npm run build --workspaces --if-present"
+  }
+}

@@ -1,0 +1,2129 @@
+{
+  "$defs": {
+    "AgentReasoningEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "agent_reasoning",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "discriminator": {
+            "mapping": {
+              "audit_kernel_throttling": "#/$defs/AuditKernelThrottlingReasoning",
+              "generate_systemd_override": "#/$defs/GenerateSystemdOverrideReasoning",
+              "inspect_pcie_bus": "#/$defs/InspectPcieBusReasoning",
+              "renice_rogue_process": "#/$defs/ReniceRogueProcessReasoning",
+              "trace_vram_hogs": "#/$defs/TraceVramHogsReasoning"
+            },
+            "propertyName": "tool"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/InspectPcieBusReasoning"
+            },
+            {
+              "$ref": "#/$defs/TraceVramHogsReasoning"
+            },
+            {
+              "$ref": "#/$defs/AuditKernelThrottlingReasoning"
+            },
+            {
+              "$ref": "#/$defs/GenerateSystemdOverrideReasoning"
+            },
+            {
+              "$ref": "#/$defs/ReniceRogueProcessReasoning"
+            }
+          ],
+          "title": "Payload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "AgentReasoningEnvelope",
+      "type": "object"
+    },
+    "AuditKernelThrottlingArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "at_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "At Sequence"
+        }
+      },
+      "required": [
+        "at_sequence"
+      ],
+      "title": "AuditKernelThrottlingArgs",
+      "type": "object"
+    },
+    "AuditKernelThrottlingReasoning": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Anchor Sequence"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation_error",
+                "telemetry_unavailable",
+                "process_not_found",
+                "critical_process",
+                "priority_raise_not_allowed",
+                "current_nice_unknown",
+                "permission_denied",
+                "readback_mismatch",
+                "unknown_tool",
+                "internal_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuditKernelThrottlingArgs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "dry_run",
+            "approved",
+            "applied",
+            "simulated_approved",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool": {
+          "const": "audit_kernel_throttling",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "summary",
+        "error_code",
+        "anchor_sequence",
+        "mode",
+        "tool",
+        "input"
+      ],
+      "title": "AuditKernelThrottlingReasoning",
+      "type": "object"
+    },
+    "CpuQuotaDirective": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "CPUQuota",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 8,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "CpuQuotaDirective",
+      "type": "object"
+    },
+    "GenerateSystemdOverrideArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "title": "Confirm",
+          "type": "boolean"
+        },
+        "directives": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "CPUQuota": "#/$defs/CpuQuotaDirective",
+                "MemoryMax": "#/$defs/MemoryMaxDirective",
+                "Nice": "#/$defs/NiceDirective"
+              },
+              "propertyName": "name"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MemoryMaxDirective"
+              },
+              {
+                "$ref": "#/$defs/CpuQuotaDirective"
+              },
+              {
+                "$ref": "#/$defs/NiceDirective"
+              }
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directives",
+          "type": "array"
+        },
+        "unit": {
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9:_.@-]+\\.(service|socket|timer|mount|target|path|slice|scope)$",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "directives",
+        "confirm"
+      ],
+      "title": "GenerateSystemdOverrideArgs",
+      "type": "object"
+    },
+    "GenerateSystemdOverrideReasoning": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Anchor Sequence"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation_error",
+                "telemetry_unavailable",
+                "process_not_found",
+                "critical_process",
+                "priority_raise_not_allowed",
+                "current_nice_unknown",
+                "permission_denied",
+                "readback_mismatch",
+                "unknown_tool",
+                "internal_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenerateSystemdOverrideArgs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "dry_run",
+            "approved",
+            "applied",
+            "simulated_approved",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool": {
+          "const": "generate_systemd_override",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "summary",
+        "error_code",
+        "anchor_sequence",
+        "mode",
+        "tool",
+        "input"
+      ],
+      "title": "GenerateSystemdOverrideReasoning",
+      "type": "object"
+    },
+    "GpuMetricsEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "gpu_metrics",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/GpuMetricsPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "GpuMetricsEnvelope",
+      "type": "object"
+    },
+    "GpuMetricsPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "gpu_index": {
+          "ge": 0,
+          "le": 15,
+          "title": "Gpu Index",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "pci_bus_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pci Bus Id"
+        },
+        "power_draw_mw": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Power Draw Mw"
+        },
+        "temperature_c": {
+          "anyOf": [
+            {
+              "ge": -50,
+              "le": 150,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature C"
+        },
+        "throttle_flags": {
+          "items": {
+            "$ref": "#/$defs/ThrottleFlag"
+          },
+          "title": "Throttle Flags",
+          "type": "array"
+        },
+        "throttle_reasons_mask": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Throttle Reasons Mask"
+        },
+        "utilization_percent": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Utilization Percent"
+        },
+        "uuid": {
+          "pattern": "^GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Uuid",
+          "type": "string"
+        },
+        "vram_total_bytes": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Vram Total Bytes"
+        },
+        "vram_used_bytes": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Vram Used Bytes"
+        }
+      },
+      "required": [
+        "gpu_index",
+        "uuid",
+        "name",
+        "pci_bus_id",
+        "vram_used_bytes",
+        "vram_total_bytes",
+        "utilization_percent",
+        "temperature_c",
+        "power_draw_mw",
+        "throttle_reasons_mask",
+        "throttle_flags"
+      ],
+      "title": "GpuMetricsPayload",
+      "type": "object"
+    },
+    "GpuProcessEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "create_time": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Create Time"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "pid": {
+          "ge": 1,
+          "le": 4194304,
+          "title": "Pid",
+          "type": "integer"
+        },
+        "process_type": {
+          "enum": [
+            "compute",
+            "graphics"
+          ],
+          "title": "Process Type",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "sleeping",
+            "disk_sleep",
+            "stopped",
+            "tracing_stop",
+            "zombie",
+            "dead",
+            "wake_kill",
+            "waking",
+            "idle",
+            "locked",
+            "waiting",
+            "suspended",
+            "parked",
+            "absent",
+            "unknown"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "vram_used_bytes": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Vram Used Bytes"
+        }
+      },
+      "required": [
+        "pid",
+        "process_type",
+        "vram_used_bytes",
+        "name",
+        "create_time",
+        "state"
+      ],
+      "title": "GpuProcessEntry",
+      "type": "object"
+    },
+    "GpuProcessesEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "gpu_processes",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/GpuProcessesPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "GpuProcessesEnvelope",
+      "type": "object"
+    },
+    "GpuProcessesPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "gpu_index": {
+          "ge": 0,
+          "le": 15,
+          "title": "Gpu Index",
+          "type": "integer"
+        },
+        "gpu_uuid": {
+          "pattern": "^GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Gpu Uuid",
+          "type": "string"
+        },
+        "processes": {
+          "items": {
+            "$ref": "#/$defs/GpuProcessEntry"
+          },
+          "maxItems": 256,
+          "title": "Processes",
+          "type": "array"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "gpu_index",
+        "gpu_uuid",
+        "processes",
+        "truncated"
+      ],
+      "title": "GpuProcessesPayload",
+      "type": "object"
+    },
+    "InspectPcieBusArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "at_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "At Sequence"
+        }
+      },
+      "required": [
+        "at_sequence"
+      ],
+      "title": "InspectPcieBusArgs",
+      "type": "object"
+    },
+    "InspectPcieBusReasoning": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Anchor Sequence"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation_error",
+                "telemetry_unavailable",
+                "process_not_found",
+                "critical_process",
+                "priority_raise_not_allowed",
+                "current_nice_unknown",
+                "permission_denied",
+                "readback_mismatch",
+                "unknown_tool",
+                "internal_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InspectPcieBusArgs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "dry_run",
+            "approved",
+            "applied",
+            "simulated_approved",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool": {
+          "const": "inspect_pcie_bus",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "summary",
+        "error_code",
+        "anchor_sequence",
+        "mode",
+        "tool",
+        "input"
+      ],
+      "title": "InspectPcieBusReasoning",
+      "type": "object"
+    },
+    "KernelLogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "maxLength": 1024,
+          "title": "Message",
+          "type": "string"
+        },
+        "priority": {
+          "ge": 0,
+          "le": 4,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "priority",
+        "message"
+      ],
+      "title": "KernelLogEntry",
+      "type": "object"
+    },
+    "KernelLogEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "kernel_log",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/KernelLogPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "KernelLogEnvelope",
+      "type": "object"
+    },
+    "KernelLogPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/KernelLogEntry"
+          },
+          "maxItems": 20,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "title": "KernelLogPayload",
+      "type": "object"
+    },
+    "MemoryEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "memory",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/MemoryPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "MemoryEnvelope",
+      "type": "object"
+    },
+    "MemoryMaxDirective": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "MemoryMax",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 24,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "MemoryMaxDirective",
+      "type": "object"
+    },
+    "MemoryPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "mem_available_bytes": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Mem Available Bytes",
+          "type": "integer"
+        },
+        "mem_free_bytes": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Mem Free Bytes",
+          "type": "integer"
+        },
+        "mem_total_bytes": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Mem Total Bytes",
+          "type": "integer"
+        },
+        "swap_free_bytes": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Swap Free Bytes",
+          "type": "integer"
+        },
+        "swap_total_bytes": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Swap Total Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mem_total_bytes",
+        "mem_available_bytes",
+        "mem_free_bytes",
+        "swap_total_bytes",
+        "swap_free_bytes"
+      ],
+      "title": "MemoryPayload",
+      "type": "object"
+    },
+    "NiceDirective": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "Nice",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "ge": 0,
+          "le": 19,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "NiceDirective",
+      "type": "object"
+    },
+    "PcieLinkEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "pcie_link",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/PcieLinkPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "PcieLinkEnvelope",
+      "type": "object"
+    },
+    "PcieLinkPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "pattern": "^card[0-9]{1,4}$",
+          "title": "Card",
+          "type": "string"
+        },
+        "current_speed_gts": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 256.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Speed Gts"
+        },
+        "current_width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Width"
+        },
+        "max_speed_gts": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 256.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Speed Gts"
+        },
+        "max_width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Width"
+        },
+        "pci_address": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pci Address"
+        }
+      },
+      "required": [
+        "card",
+        "pci_address",
+        "current_speed_gts",
+        "current_width",
+        "max_speed_gts",
+        "max_width"
+      ],
+      "title": "PcieLinkPayload",
+      "type": "object"
+    },
+    "ProcessEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_percent": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cpu Percent"
+        },
+        "create_time": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Create Time"
+        },
+        "exe": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exe"
+        },
+        "is_kernel_thread": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Is Kernel Thread"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "nice": {
+          "anyOf": [
+            {
+              "ge": -20,
+              "le": 19,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nice"
+        },
+        "pid": {
+          "ge": 0,
+          "le": 4194304,
+          "title": "Pid",
+          "type": "integer"
+        },
+        "ppid": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 4194304,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ppid"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "sleeping",
+            "disk_sleep",
+            "stopped",
+            "tracing_stop",
+            "zombie",
+            "dead",
+            "wake_kill",
+            "waking",
+            "idle",
+            "locked",
+            "waiting",
+            "suspended",
+            "parked",
+            "absent",
+            "unknown"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pid",
+        "ppid",
+        "name",
+        "exe",
+        "state",
+        "nice",
+        "cpu_percent",
+        "create_time",
+        "is_kernel_thread"
+      ],
+      "title": "ProcessEntry",
+      "type": "object"
+    },
+    "ProcessesEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "processes",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ProcessesPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "ProcessesEnvelope",
+      "type": "object"
+    },
+    "ProcessesPayload": {
+      "additionalProperties": false,
+      "description": "Top 64 processes by CPU percent plus every GPU process PID (at most 16 GPUs x 256).",
+      "properties": {
+        "processes": {
+          "items": {
+            "$ref": "#/$defs/ProcessEntry"
+          },
+          "maxItems": 4160,
+          "title": "Processes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "processes"
+      ],
+      "title": "ProcessesPayload",
+      "type": "object"
+    },
+    "ReniceRogueProcessArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "title": "Confirm",
+          "type": "boolean"
+        },
+        "nice": {
+          "ge": 0,
+          "le": 19,
+          "title": "Nice",
+          "type": "integer"
+        },
+        "pid": {
+          "ge": 2,
+          "le": 4194304,
+          "title": "Pid",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "nice",
+        "confirm"
+      ],
+      "title": "ReniceRogueProcessArgs",
+      "type": "object"
+    },
+    "ReniceRogueProcessReasoning": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Anchor Sequence"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation_error",
+                "telemetry_unavailable",
+                "process_not_found",
+                "critical_process",
+                "priority_raise_not_allowed",
+                "current_nice_unknown",
+                "permission_denied",
+                "readback_mismatch",
+                "unknown_tool",
+                "internal_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReniceRogueProcessArgs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "dry_run",
+            "approved",
+            "applied",
+            "simulated_approved",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool": {
+          "const": "renice_rogue_process",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "summary",
+        "error_code",
+        "anchor_sequence",
+        "mode",
+        "tool",
+        "input"
+      ],
+      "title": "ReniceRogueProcessReasoning",
+      "type": "object"
+    },
+    "SessionStartEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "session_start",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/SessionStartPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "SessionStartEnvelope",
+      "type": "object"
+    },
+    "SessionStartPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_count": {
+          "ge": 1,
+          "le": 4096,
+          "title": "Cpu Count",
+          "type": "integer"
+        },
+        "daemon_pid": {
+          "ge": 1,
+          "le": 4194304,
+          "title": "Daemon Pid",
+          "type": "integer"
+        },
+        "daemon_version": {
+          "pattern": "^[0-9A-Za-z.+_-]{1,64}$",
+          "title": "Daemon Version",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "recorded",
+            "synthesized"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "sampling_interval_ms": {
+          "ge": 100,
+          "le": 60000,
+          "title": "Sampling Interval Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "daemon_version",
+        "sampling_interval_ms",
+        "daemon_pid",
+        "cpu_count",
+        "provenance"
+      ],
+      "title": "SessionStartPayload",
+      "type": "object"
+    },
+    "SystemLoadEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "system_load",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/SystemLoadPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "SystemLoadEnvelope",
+      "type": "object"
+    },
+    "SystemLoadPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu_count": {
+          "ge": 1,
+          "le": 4096,
+          "title": "Cpu Count",
+          "type": "integer"
+        },
+        "last_pid": {
+          "ge": 0,
+          "le": 4194304,
+          "title": "Last Pid",
+          "type": "integer"
+        },
+        "load1": {
+          "minimum": 0.0,
+          "title": "Load1",
+          "type": "number"
+        },
+        "load15": {
+          "minimum": 0.0,
+          "title": "Load15",
+          "type": "number"
+        },
+        "load5": {
+          "minimum": 0.0,
+          "title": "Load5",
+          "type": "number"
+        },
+        "running": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Running",
+          "type": "integer"
+        },
+        "total": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "load1",
+        "load5",
+        "load15",
+        "running",
+        "total",
+        "last_pid",
+        "cpu_count"
+      ],
+      "title": "SystemLoadPayload",
+      "type": "object"
+    },
+    "ThrottleFlag": {
+      "additionalProperties": false,
+      "properties": {
+        "bit": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Bit",
+          "type": "string"
+        },
+        "name": {
+          "enum": [
+            "GPU_IDLE",
+            "APPLICATIONS_CLOCKS_SETTING",
+            "SW_POWER_CAP",
+            "HW_SLOWDOWN",
+            "SYNC_BOOST",
+            "SW_THERMAL_SLOWDOWN",
+            "HW_THERMAL_SLOWDOWN",
+            "HW_POWER_BRAKE_SLOWDOWN",
+            "DISPLAY_CLOCK_SETTING",
+            "UNKNOWN_BIT"
+          ],
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bit"
+      ],
+      "title": "ThrottleFlag",
+      "type": "object"
+    },
+    "TraceVramHogsArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "at_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "At Sequence"
+        },
+        "growth_threshold_mib": {
+          "ge": 1,
+          "le": 1048576,
+          "title": "Growth Threshold Mib",
+          "type": "integer"
+        },
+        "limit": {
+          "ge": 1,
+          "le": 256,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "window_samples": {
+          "ge": 2,
+          "le": 120,
+          "title": "Window Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at_sequence",
+        "limit",
+        "window_samples",
+        "growth_threshold_mib"
+      ],
+      "title": "TraceVramHogsArgs",
+      "type": "object"
+    },
+    "TraceVramHogsReasoning": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_sequence": {
+          "anyOf": [
+            {
+              "ge": 0,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Anchor Sequence"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation_error",
+                "telemetry_unavailable",
+                "process_not_found",
+                "critical_process",
+                "priority_raise_not_allowed",
+                "current_nice_unknown",
+                "permission_denied",
+                "readback_mismatch",
+                "unknown_tool",
+                "internal_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TraceVramHogsArgs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "dry_run",
+            "approved",
+            "applied",
+            "simulated_approved",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "tool": {
+          "const": "trace_vram_hogs",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "summary",
+        "error_code",
+        "anchor_sequence",
+        "mode",
+        "tool",
+        "input"
+      ],
+      "title": "TraceVramHogsReasoning",
+      "type": "object"
+    },
+    "WarningEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "warning",
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/WarningPayload"
+        },
+        "schema_version": {
+          "pattern": "^1\\.(0|[1-9][0-9]{0,3})$",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "ge": 0,
+          "le": 9007199254740991,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "daemon",
+            "mcp-server",
+            "stitch-lab"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timestamp": {
+          "pattern": "^(19[7-9][0-9]|2[0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "source",
+        "sequence",
+        "timestamp",
+        "kind",
+        "payload"
+      ],
+      "title": "WarningEnvelope",
+      "type": "object"
+    },
+    "WarningPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "error_kind": {
+          "enum": [
+            "not_found",
+            "permission_denied",
+            "os_error",
+            "decode_error",
+            "empty",
+            "malformed",
+            "out_of_range",
+            "not_supported",
+            "source_unavailable",
+            "timeout",
+            "overrun",
+            "backpressure",
+            "unsupported_version",
+            "trace_limit"
+          ],
+          "title": "Error Kind",
+          "type": "string"
+        },
+        "line_no": {
+          "anyOf": [
+            {
+              "ge": 1,
+              "le": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line No"
+        },
+        "message": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "scope": {
+          "default": "session",
+          "enum": [
+            "session",
+            "client",
+            "local"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "loadavg",
+            "meminfo",
+            "drm",
+            "nvml",
+            "psutil",
+            "journal",
+            "collector",
+            "sse",
+            "trace_writer",
+            "config",
+            "trace_reader",
+            "sse_client",
+            "event_pipeline"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "source_path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Source Path",
+          "type": "string"
+        },
+        "sse_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sse Id"
+        }
+      },
+      "required": [
+        "source",
+        "source_path",
+        "error_kind",
+        "message"
+      ],
+      "title": "WarningPayload",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "agent_reasoning": "#/$defs/AgentReasoningEnvelope",
+      "gpu_metrics": "#/$defs/GpuMetricsEnvelope",
+      "gpu_processes": "#/$defs/GpuProcessesEnvelope",
+      "kernel_log": "#/$defs/KernelLogEnvelope",
+      "memory": "#/$defs/MemoryEnvelope",
+      "pcie_link": "#/$defs/PcieLinkEnvelope",
+      "processes": "#/$defs/ProcessesEnvelope",
+      "session_start": "#/$defs/SessionStartEnvelope",
+      "system_load": "#/$defs/SystemLoadEnvelope",
+      "warning": "#/$defs/WarningEnvelope"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SessionStartEnvelope"
+    },
+    {
+      "$ref": "#/$defs/SystemLoadEnvelope"
+    },
+    {
+      "$ref": "#/$defs/MemoryEnvelope"
+    },
+    {
+      "$ref": "#/$defs/PcieLinkEnvelope"
+    },
+    {
+      "$ref": "#/$defs/GpuMetricsEnvelope"
+    },
+    {
+      "$ref": "#/$defs/GpuProcessesEnvelope"
+    },
+    {
+      "$ref": "#/$defs/ProcessesEnvelope"
+    },
+    {
+      "$ref": "#/$defs/KernelLogEnvelope"
+    },
+    {
+      "$ref": "#/$defs/WarningEnvelope"
+    },
+    {
+      "$ref": "#/$defs/AgentReasoningEnvelope"
+    }
+  ]
+}

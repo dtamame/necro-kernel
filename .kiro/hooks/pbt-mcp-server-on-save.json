@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run mcp-server npm test on TypeScript save",
+      "trigger": "PostFileSave",
+      "description": "When a .ts file under mcp-server/ is saved, run the mcp-server test script once (single run, no watch mode).",
+      "matcher": "(^|/)mcp-server/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd mcp-server && npm test",
+        "timeout": 600
+      }
+    }
+  ]
+}

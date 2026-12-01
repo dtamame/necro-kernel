@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "necro-kernel": {
+      "command": "node",
+      "args": ["REPLACE_WITH_ABSOLUTE_PATH/necro-kernel/mcp-server/dist/main.js"],
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "REPLAY_MODE": "false",
+        "DAEMON_URL": "http://127.0.0.1:8765",
+        "TRACE_ROOT": "REPLACE_WITH_ABSOLUTE_PATH/necro-kernel/stitch-lab/public/traces"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "inspect_pcie_bus",
+        "audit_kernel_throttling",
+        "trace_vram_hogs"
+      ]
+    }
+  }
+}
