@@ -1,9 +1,2 @@
-__pycache__/
-*.py[cod]
-.venv/
-node_modules/
-dist/
-.env
-# CRITICAL: Never ignore .kiro/ directory for Kiroween 2026 judging
-!.kiro/
-!.kiro/**
+# Hyperframes demo build folder - not tracked
+.hyperframes-demo/
